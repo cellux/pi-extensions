@@ -84,7 +84,7 @@ export async function getDevProcessLogs(
 export async function startDevProcess(
 	pi: ExtensionAPI,
 	options: { cwd: string; useLinuxAlias?: boolean },
-): Promise<{ process?: DevProcess; alreadyRunning?: boolean; error?: string }> {
+): Promise<{ process?: DevProcess; alreadyRunning?: boolean; error?: string; logs?: { stdout: string; stderr: string } }> {
 	const existing = await getDevProcess(pi);
 	if (existing && existing.cwd === options.cwd) {
 		return { process: existing, alreadyRunning: true };
@@ -108,7 +108,7 @@ export async function startDevProcess(
 	].join("; ");
 	const launcher = [
 		`mkdir -p ${shellQuote(logs.directory)}`,
-		`rm -f ${shellQuote(logs.pid)}`,
+		`rm -f ${shellQuote(logs.pid)} ${shellQuote(logs.stdout)} ${shellQuote(logs.stderr)}`,
 		`nohup bash -lc ${shellQuote(innerCommand)} >/dev/null 2>&1 </dev/null & echo $!`,
 	].join(" && ");
 
@@ -142,7 +142,7 @@ export async function startDevProcess(
 	if (!(await isAlive(pi, pid))) {
 		const output = await getDevProcessLogs(pi, processInfo);
 		currentProcess = undefined;
-		return { error: `The process exited immediately.\n${output.stderr || output.stdout || "No process output was captured."}` };
+		return { error: `The process exited immediately.\n${output.stderr || output.stdout || "No process output was captured."}`, logs: output };
 	}
 
 	const nrepl = await waitForNrepl({
@@ -156,6 +156,7 @@ export async function startDevProcess(
 		await stopDevProcess(pi);
 		return {
 			error: `${nrepl.error ?? "nREPL did not become available."}\n${output.stderr || output.stdout || "No process output was captured."}`,
+			logs: output,
 		};
 	}
 

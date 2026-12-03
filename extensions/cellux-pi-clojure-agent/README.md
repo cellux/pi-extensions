@@ -14,7 +14,10 @@ It exposes:
 - `clojure_stop_dev` — stops the managed process
 - `clj_kondo` — runs clj-kondo with direct command-line arguments
 - `cljfmt` — runs cljfmt with direct command-line arguments
-- `/clj-start` — interactive shortcut for starting the process
+- `/clj start` — starts the process
+- `/clj stop` — stops the managed process
+- `/clj restart` — stops and starts the process
+- `/clj status` — adds a styled status report to the chat, including recent stderr
 
 When the agent sandbox extension is loaded, this extension registers a generic
 pre-write validator for `.clj`, `.cljs`, and `.cljc` edits. It runs clj-kondo
@@ -36,7 +39,7 @@ The project `:dev` alias must provide `nrepl/nrepl` and launch nREPL through `:m
 
 The middleware order is now entirely controlled by the `:main-opts` value.
 
-The process and its logs run inside the agent sandbox container through the sandbox execution bridge. The process is destroyed automatically when the sandbox container stops; use `clojure_stop_dev` for an explicit early shutdown.
+The process and its logs run inside the agent sandbox container through the sandbox execution bridge. Starting or restarting the process adds a styled startup box to the chat with the latest five stdout/stderr lines. The box reports either a startup error or the nREPL port once the process is ready. The process is destroyed automatically when the sandbox container stops; use `clojure_stop_dev` for an explicit early shutdown.
 
 `clj_kondo` and `cljfmt` pass the supplied argument arrays and optional stdin
 text directly to the corresponding sandbox executables. The nREPL launcher and
