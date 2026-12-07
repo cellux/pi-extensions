@@ -51,6 +51,7 @@ export class SessionContainer {
             "--security-opt", "no-new-privileges",
             "--security-opt", "seccomp=unconfined",
             ...drmDeviceArgs(),
+            ...kvmDeviceArgs(),
             ...mountedSocketGroupArgs(this.mounts),
             ...(await pipewireSocketArgs()),
             ...(await displayServerArgs(this.sessionFiles)),
@@ -115,6 +116,20 @@ function drmDeviceArgs(): string[] {
         // Let Docker report the useful error if the device disappears at startup.
     }
     return args;
+}
+
+/** Make hardware-assisted QEMU virtualization available when the host supports it. */
+function kvmDeviceArgs(): string[] {
+    const device = "/dev/kvm";
+    try {
+        const stats = statSync(device);
+        if (!stats.isCharacterDevice()) return [];
+        const args = ["--device", `${device}:${device}`];
+        if (stats.gid >= 0) args.push("--group-add", String(stats.gid));
+        return args;
+    } catch {
+        return [];
+    }
 }
 
 /** Make the host PipeWire daemon available when its native socket is listening. */

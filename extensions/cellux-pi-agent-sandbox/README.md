@@ -35,7 +35,9 @@ variables are passed through, and the host Xauthority file is staged at
 Wayland socket is available, it is mounted at `/tmp/wayland-0` and
 `WAYLAND_DISPLAY` is set to that path. If `/dev/dri` is available, it is
 also passed through with the numeric device GIDs so hardware-accelerated GUI
-clients can use the host DRM devices. Other extensions can request
+clients can use the host DRM devices. If `/dev/kvm` is available, it is passed
+through with its numeric device GID so the ordinary `sandbox` user can use KVM
+acceleration for QEMU. Other extensions can request
 non-interactive commands inside the active container through the
 `cellux:sandbox:exec` event bridge. Extensions can also register generic
 pre-write file validators through the `cellux:sandbox:edit-validator:register`

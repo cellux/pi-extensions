@@ -89,7 +89,12 @@ RUN --mount=type=secret,id=corporate-ca,target=/run/secrets/corporate-ca,require
         pipewire-pulse \
         pkgconf \
         podman \
+        python3-pyside6.qtwidgets \
         procps \
+        qemu-system \
+        qemu-system-gui \
+        qemu-utils \
+        ovmf \
         psmisc \
         python3 \
         python-is-python3 \
